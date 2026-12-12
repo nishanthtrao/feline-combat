@@ -12,10 +12,15 @@ See `requirements.txt` for the full tool list (there are no Python packages).
 3. Controls:
    - **Phone:** stick on the left (up = jump, down = crouch); Swipe, Pounce, Special and Block buttons on the right.
      Several fingers work at once. With the mouse on PC you can click the on-screen controls too.
-   - **Keyboard:** `A`/`D` move, `W` jump, `S` crouch, `J` Swipe, `K` Pounce, `L` Special, `I` Block.
+   - **Keyboard:** `A`/`D` move, `W` jump, `S` hunker, `J` Swipe, `K` Pounce, `L` Special, `I` Block.
    - Swipe is fast and light; Pounce lunges and hits hard. A Swipe that hits can be cancelled into a Pounce for a combo.
+   - **Hunker** (stick down / `S`): flatten low. Swipes go over you, and holding it charges your next Pounce (more reach and damage).
+   - **Back-hop** (Block + back): a startled leap away. The first 6 ticks can't be hit; the landing can.
+   - **Counter** (tap Block just as a hit lands): a paw parry. No damage, and the attacker is left staggered. Holding Block early is a normal guard.
    - You fight a sparring dummy (`ai/sparring_dummy.gd`). After a K.O., press any button to start again.
    - Red boxes show attack hitboxes while they're active (`SHOW_HITBOXES` in `main.gd`).
+
+![Sandbox](docs/img/sandbox.png)
 
 ## Run the tests
 
@@ -32,13 +37,13 @@ Tests also run automatically on every push and pull request (`.github/workflows/
 | `core/` | Fight logic with no graphics: the 60 Hz clock, input buffer, `Fighter`, its `StateMachine` and `states/` |
 | `data/` | Numbers, not code: cat stats and move frame data (`.tres` resources) |
 | `input/` | Turns touch, keyboard or gamepad into `Cmd` flags |
-| `characters/` | Cat rigs (Skeleton2D) and their animations |
+| `characters/` | The cats' look. `cat/cat_rig.gd` draws and animates a four-legged cat in code |
 | `customize/` | The cat creator and `CatLook` build data |
 | `stages/`, `ui/` | Arenas, HUD and menus |
 | `ai/` | Opponents; they press the same `Cmd` flags as a player (M2 has a sparring dummy) |
 | `story/`, `save/`, `services/` | Text story chapters, save files, later ads/analytics |
 | `tests/` | Unit tests, run headless |
-| `tools/` | Debug helpers such as a hitbox viewer |
+| `tools/` | Debug helpers. `pose_gallery.tscn` shows the cat in every pose (open it, press F6) |
 
 **The one rule:** nothing in `core/` knows about graphics. Visuals read the fight state and draw it.
 
