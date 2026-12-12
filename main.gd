@@ -1,21 +1,23 @@
 extends Node2D
-## M2 sandbox: you against a sparring dummy, with health bars and KOs.
+## Sandbox: your cat against a sparring dummy, with health bars and KOs.
 ##
 ## Loop, every rendered frame:
 ##   1. FightClock turns frame time into whole 60 Hz ticks.
 ##   2. Each tick: read controls and the dummy -> Fight.tick().
 ##   3. Draw. Drawing never changes game state.
-## Red boxes are active hitboxes (debug view, SHOW_HITBOXES).
+## Red boxes are active hitboxes, thin white boxes are hurtboxes
+## (debug view, SHOW_HITBOXES).
 
 const FLOOR_Y := 520.0
 const SHOW_HITBOXES := true
 const P1_COLOR := Color(0.95, 0.6, 0.2)
-const P2_COLOR := Color(0.45, 0.6, 0.95)
+const P2_COLOR := Color(0.55, 0.6, 0.7)
 
 var fight: Fight
 var dummy := SparringDummy.new()
 var controls := TouchControls.new()
 var _ko_timer := 0.0
+var _rigs: Array[CatRig] = []
 
 @onready var _label := Label.new()
 
@@ -24,6 +26,8 @@ func _ready() -> void:
 	fight = Fight.new(FLOOR_Y, get_viewport_rect().size.x)
 	_label.position = Vector2(16, 48)
 	add_child(_label)
+	_rigs = [_make_rig(P1_COLOR), _make_rig(P2_COLOR)]
+	_bind_rigs()
 	var ui := CanvasLayer.new()
 	add_child(ui)
 	ui.add_child(controls)
@@ -39,6 +43,7 @@ func _process(delta: float) -> void:
 		# After a short pause, any button starts a new round.
 		if _ko_timer > 1.5 and (controls.held() | KeyboardInput.sample()) & (Cmd.LIGHT | Cmd.HEAVY | Cmd.SPECIAL | Cmd.BLOCK):
 			fight.reset()
+			_bind_rigs()
 			_ko_timer = 0.0
 	var f1 := fight.fighters[0]
 	_label.text = "FPS %d   you: %s   dummy: %s   input %s" % [
@@ -62,17 +67,23 @@ func _draw() -> void:
 		draw_string(font, Vector2((size.x - w) / 2.0, 220), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 40, Color.WHITE)
 
 
-func _draw_fighter(f: Fighter, color: Color) -> void:
-	var body := f.body_rect()
-	var c := color
-	match f.state_name():
-		"hitstun": c = Color.WHITE
-		"block": c = color.darkened(0.4)
-		"ko": c = color.darkened(0.7)
-	draw_rect(body, c)
-	var nose_x := body.end.x - 8 if f.facing > 0 else body.position.x + 8
-	draw_circle(Vector2(nose_x, body.position.y + 16), 6, Color(0.15, 0.1, 0.05))
+func _make_rig(color: Color) -> CatRig:
+	var rig := CatRig.new()
+	rig.fur = color
+	add_child(rig)
+	return rig
+
+
+## Point each cat drawing at its fighter (again after a reset makes new ones).
+func _bind_rigs() -> void:
+	for i in 2:
+		_rigs[i].fighter = fight.fighters[i]
+
+
+## The cats draw themselves (CatRig); here we only add the debug boxes.
+func _draw_fighter(f: Fighter, _color: Color) -> void:
 	if SHOW_HITBOXES:
+		draw_rect(f.body_rect(), Color(1, 1, 1, 0.25), false, 1.0)
 		var hb := f.hitbox_rect()
 		if hb.has_area():
 			draw_rect(hb, Color(1, 0.1, 0.1, 0.5))

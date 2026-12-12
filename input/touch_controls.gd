@@ -27,9 +27,18 @@ var _button_fingers := {}               # finger index -> Cmd flag
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# Fill the screen. set_anchors_preset alone leaves the size at zero, which
+	# put the stick off-screen; this version also sets the offsets.
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_stick_center = _default_stick_center()
+	resized.connect(_on_resized)
+	_on_resized()
+
+
+func _on_resized() -> void:
+	if _stick_finger == -1:
+		_stick_center = _default_stick_center()
+	queue_redraw()
 
 
 func held() -> int:
@@ -90,7 +99,7 @@ func _update_stick(at: Vector2) -> void:
 
 
 func _button_center(i: int) -> Vector2:
-	var anchor := Vector2(size.x - 120, size.y - 100)
+	var anchor := Vector2(size.x - 165, size.y - 100)
 	return anchor + BUTTONS[i]["offset"]
 
 

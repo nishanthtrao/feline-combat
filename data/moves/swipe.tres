@@ -13,5 +13,5 @@ hitstun = 16
 blockstun = 8
 hitstop = 5
 pushback = 18.0
-hitbox = Rect2(30, -60, 70, 30)
+hitbox = Rect2(30, -72, 70, 24)
 cancels_into = Array[String](["pounce"])

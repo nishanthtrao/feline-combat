@@ -12,7 +12,9 @@ var vel := Vector2.ZERO      # movement the current state wants
 var push_vel := 0.0          # sliding from being hit; decays every tick
 var facing := 1              # 1 = facing right, -1 = facing left
 var on_floor := true
-var crouching := false
+var hunkering := false
+var invincible := false      # true during the back-hop's dodge ticks
+var charge := 0.0            # 0..1, built up by hunkering, spent by the next Pounce
 var floor_y := 0.0
 var stage_left := 0.0
 var stage_right := 1280.0
@@ -45,7 +47,9 @@ func _init(fighter_stats: FighterStats = null, start_pos := Vector2.ZERO) -> voi
 	health = stats.max_health
 	machine.add("idle", IdleState.new())
 	machine.add("walk", WalkState.new())
-	machine.add("crouch", CrouchState.new())
+	machine.add("hunker", HunkerState.new())
+	machine.add("backhop", BackhopState.new())
+	machine.add("counter", CounterState.new())
 	machine.add("jump", JumpState.new())
 	machine.add("attack", AttackState.new())
 	machine.add("block", BlockState.new())
@@ -56,7 +60,7 @@ func _init(fighter_stats: FighterStats = null, start_pos := Vector2.ZERO) -> voi
 
 ## Run one fixed tick: face the opponent, decide (state machine), then move.
 func tick(buffer: InputBuffer) -> void:
-	if opponent and on_floor and state_name() in ["idle", "walk", "crouch", "block"]:
+	if opponent and on_floor and state_name() in ["idle", "walk", "hunker", "block"]:
 		facing = 1 if opponent.pos.x >= pos.x else -1
 	machine.tick(self, buffer)
 	_apply_physics()
@@ -67,8 +71,11 @@ func state_name() -> String:
 
 
 ## What a fighter with free control does this tick. Order is priority:
-## block beats attack beats jump beats crouch beats walk.
+## back-hop beats block beats attack beats jump beats hunker beats walk.
 func neutral_choice(buffer: InputBuffer) -> String:
+	if buffer.is_held(Cmd.BLOCK) and walk_direction(buffer) == -facing and (
+			buffer.consume(Cmd.BLOCK, 4) or buffer.consume(Cmd.LEFT if facing > 0 else Cmd.RIGHT, 4)):
+		return "backhop"
 	if buffer.is_held(Cmd.BLOCK):
 		return "block"
 	if start_attack_if_pressed(buffer):
@@ -76,7 +83,7 @@ func neutral_choice(buffer: InputBuffer) -> String:
 	if buffer.consume(Cmd.UP, 4):
 		return "jump"
 	if buffer.is_held(Cmd.DOWN):
-		return "crouch"
+		return "hunker"
 	if walk_direction(buffer) != 0:
 		return "walk"
 	return "idle"
@@ -107,7 +114,7 @@ func walk_direction(buffer: InputBuffer) -> int:
 
 ## Body box in world space. This is also the hurtbox: where you can be hit.
 func body_rect() -> Rect2:
-	var h := stats.crouch_height if crouching else stats.body_size.y
+	var h := stats.hunker_height if hunkering else stats.body_size.y
 	var w := stats.body_size.x
 	return Rect2(pos.x - w / 2.0, pos.y - h, w, h)
 
@@ -124,19 +131,37 @@ func hitbox_rect() -> Rect2:
 ## Called by HitResolver when an attack connects. `from_dir` is the direction
 ## the attacker faces, which is also the way this fighter gets pushed.
 ## Returns "block", "hit" or "ko".
-func receive(move: MoveData, from_dir: int) -> String:
+func receive(move: MoveData, from_dir: int, bonus_damage := 0) -> String:
+	# A Block pressed just before the hit (not held from earlier) is a counter.
+	if state_name() == "block" and stun_ticks == 0 and machine.ticks_in_state < stats.counter_window:
+		machine.change("counter", self)
+		return "counter"
 	push_vel = from_dir * move.pushback * 0.2  # decays to `pushback` px in total
 	if state_name() == "block":
 		health = maxi(health - move.chip_damage, 0)
 		stun_ticks = move.blockstun
 		return "block"
-	health = maxi(health - move.damage, 0)
+	health = maxi(health - move.damage - bonus_damage, 0)
 	stun_ticks = move.hitstun
 	if health == 0:
 		machine.change("ko", self)
 		return "ko"
 	machine.change("hitstun", self)  # also restarts hitstun during a combo
 	return "hit"
+
+
+## Called when this fighter's attack was countered: no damage, but stuck.
+func get_countered() -> void:
+	stun_ticks = stats.counter_stagger
+	push_vel = -facing * 3.0
+	machine.change("hitstun", self)
+
+
+## Extra Pounce damage from a hunker charge. Swipes don't use charge.
+func charge_bonus_damage() -> int:
+	if current_move == null or current_move.move_name != "pounce":
+		return 0
+	return roundi(stats.charge_damage_bonus * charge)
 
 
 func clamp_to_stage() -> void:

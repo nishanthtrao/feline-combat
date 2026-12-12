@@ -24,7 +24,8 @@ func tick(fighter, buffer: InputBuffer, _ticks: int) -> String:
 				move = next
 				break
 	var lunging := move.lunge_speed > 0.0 and _t < move.startup + move.active
-	fighter.vel.x = fighter.facing * move.lunge_speed if lunging else 0.0
+	var speed: float = move.lunge_speed * (1.0 + fighter.stats.charge_lunge_bonus * fighter.charge)
+	fighter.vel.x = fighter.facing * speed if lunging else 0.0
 	fighter.attack_tick = _t
 	_t += 1
 	if _t >= move.total():
@@ -35,3 +36,4 @@ func tick(fighter, buffer: InputBuffer, _ticks: int) -> String:
 func exit(fighter) -> void:
 	fighter.vel.x = 0.0
 	fighter.attack_tick = -1
+	fighter.charge = 0.0

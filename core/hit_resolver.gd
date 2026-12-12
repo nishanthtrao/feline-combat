@@ -13,14 +13,16 @@ static func resolve(a: Fighter, b: Fighter, clock: FightClock) -> Array:
 		var attacker: Fighter = p[0]
 		var defender: Fighter = p[1]
 		var hb := attacker.hitbox_rect()
-		if hb.has_area() and hb.intersects(defender.body_rect()) and defender.state_name() != "ko":
+		if hb.has_area() and hb.intersects(defender.body_rect()) and defender.state_name() != "ko" and not defender.invincible:
 			hits.append(p)
 	for p in hits:
 		var attacker: Fighter = p[0]
 		var defender: Fighter = p[1]
 		var move := attacker.current_move
 		attacker.move_has_hit = true
-		var result := defender.receive(move, attacker.facing)
+		var result := defender.receive(move, attacker.facing, attacker.charge_bonus_damage())
+		if result == "counter":
+			attacker.get_countered()
 		clock.add_hitstop(move.hitstop)
 		events.append({"attacker": p[2], "move": move.move_name, "result": result})
 	return events

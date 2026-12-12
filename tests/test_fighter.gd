@@ -51,15 +51,15 @@ func test_release_returns_to_idle_and_stops() -> void:
 	assert_eq(f.pos.x, x, "no sliding")
 
 
-func test_crouch_lowers_body_and_blocks_walking() -> void:
+func test_hunker_lowers_body_and_blocks_walking() -> void:
 	var f := _fighter()
 	var buf := InputBuffer.new()
 	_hold(f, buf, Cmd.DOWN, 2)
-	assert_eq(f.state_name(), "crouch")
-	assert_eq(f.body_rect().size.y, f.stats.crouch_height)
+	assert_eq(f.state_name(), "hunker")
+	assert_eq(f.body_rect().size.y, f.stats.hunker_height)
 	var x := f.pos.x
 	_hold(f, buf, Cmd.DOWN | Cmd.RIGHT, 5)
-	assert_eq(f.pos.x, x, "can't walk while crouched")
+	assert_eq(f.pos.x, x, "can't walk while hunkered")
 	_hold(f, buf, Cmd.NONE, 1)
 	assert_eq(f.state_name(), "idle")
 	assert_eq(f.body_rect().size.y, f.stats.body_size.y)
