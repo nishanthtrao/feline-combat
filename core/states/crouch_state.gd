@@ -1,6 +1,6 @@
 class_name CrouchState
 extends FighterState
-## Crouching lowers the hurtbox (later: dodges high attacks). No movement.
+## Crouching lowers the body box, so high attacks can whiff over it.
 
 
 func enter(fighter) -> void:
@@ -8,7 +8,11 @@ func enter(fighter) -> void:
 	fighter.crouching = true
 
 
-func tick(_fighter, buffer: InputBuffer, _t: int) -> String:
+func tick(fighter, buffer: InputBuffer, _t: int) -> String:
+	if buffer.is_held(Cmd.BLOCK):
+		return "block"
+	if fighter.start_attack_if_pressed(buffer):
+		return "attack"
 	if not buffer.is_held(Cmd.DOWN):
 		return "idle"
 	return ""

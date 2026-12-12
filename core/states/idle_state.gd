@@ -7,10 +7,4 @@ func enter(fighter) -> void:
 
 
 func tick(fighter, buffer: InputBuffer, _t: int) -> String:
-	if buffer.consume(Cmd.UP, 4):
-		return "jump"
-	if buffer.is_held(Cmd.DOWN):
-		return "crouch"
-	if fighter.walk_direction(buffer) != 0:
-		return "walk"
-	return ""
+	return fighter.neutral_choice(buffer)
