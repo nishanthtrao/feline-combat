@@ -1,0 +1,26 @@
+# Feline Combat has NO Python package dependencies.
+# The game is written in GDScript and runs inside the Godot engine, so
+# `pip install -r requirements.txt` installs nothing (every line is a comment).
+#
+# What you actually need:
+#
+# Engine
+#   Godot 4.7.2, standard build (NOT the .NET/C# build)
+#   https://godotengine.org/download
+#
+# Running the tests (same as CI)
+#   godot --headless -s tests/run_tests.gd
+#
+# Android builds (needed from M0 "run on your phone" onwards)
+#   OpenJDK 17
+#   Android SDK via Android Studio (platform-tools, build-tools, cmdline-tools)
+#   In Godot: Editor > Manage Export Templates > Download, then
+#   Editor Settings > Export > Android: set the Java SDK and Android SDK paths
+#   Exact SDK versions for this Godot release:
+#   https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html
+#
+# iOS builds (later, near launch)
+#   A Mac with Xcode and an Apple Developer account
+#
+# Art tools (free, optional)
+#   Krita or Inkscape for cat body parts

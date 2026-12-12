@@ -5,10 +5,15 @@ swipes, pounces, tail whips and hisses. Built with **Godot 4.7** and **GDScript*
 
 ## Run it
 
+See `requirements.txt` for the full tool list (there are no Python packages).
+
 1. Install [Godot 4.7](https://godotengine.org/download) (standard build, not .NET).
 2. In Godot: **Import** → pick this folder's `project.godot` → **Run** (F5).
-3. Controls in M0: `A`/`D` or arrows to move, `W`/up to jump, `J` to "attack" (the box flashes and freezes for 4 ticks).
-   On a phone: touch the left quarter to go left, the second quarter to go right, the right half to jump.
+3. Controls:
+   - **Phone:** stick on the left (up = jump, down = crouch); Swipe, Pounce, Special and Block buttons on the right.
+     Several fingers work at once. With the mouse on PC you can click the on-screen controls too.
+   - **Keyboard:** `A`/`D` move, `W` jump, `S` crouch, `J` Swipe, `K` Pounce, `L` Special, `I` Block.
+   - Attacks arrive in M2; for now the buttons just light up.
 
 ## Run the tests
 
@@ -22,7 +27,7 @@ Tests also run automatically on every push and pull request (`.github/workflows/
 
 | Folder | What lives there |
 | --- | --- |
-| `core/` | Fight logic with no graphics: the 60 Hz clock, input buffer, fighter state machine, hit detection |
+| `core/` | Fight logic with no graphics: the 60 Hz clock, input buffer, `Fighter`, its `StateMachine` and `states/` |
 | `data/` | Numbers, not code: cat stats and move frame data (`.tres` resources) |
 | `input/` | Turns touch, keyboard or gamepad into `Cmd` flags |
 | `characters/` | Cat rigs (Skeleton2D) and their animations |
@@ -41,6 +46,8 @@ Tests also run automatically on every push and pull request (`.github/workflows/
   (`core/fight_clock.gd`). Moves are measured in ticks ("frames"), like fighting-game frame data.
 - **Commands, not buttons.** `core/commands.gd` defines bit flags (LEFT, LIGHT, …). Every input source
   produces them, so the AI and a replay system use the same path as a player.
+- **State machine.** A fighter is always in exactly one state (`idle`, `walk`, `crouch`, `jump`).
+  Each state's `tick()` returns the next state's name, so every rule lives in one small file.
 - **Input buffer.** `core/input_buffer.gd` remembers the last few ticks so a slightly early tap still works.
 - **GDScript vs Python.** Indentation blocks, `func` instead of `def`, `var x := 1` declares a typed
   variable, `class_name Foo` makes a script usable everywhere as `Foo`, `##` comments are docs.
