@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MoveData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://core/move_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+move_name = "pounce"
+startup = 12
+active = 6
+recovery = 20
+damage = 14
+hitstun = 24
+blockstun = 14
+hitstop = 8
+pushback = 40.0
+chip_damage = 1
+hitbox = Rect2(20, -70, 110, 50)
+lunge_speed = 7.0

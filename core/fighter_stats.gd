@@ -11,3 +11,4 @@ extends Resource
 @export var max_fall_speed := 20.0
 @export var body_size := Vector2(110, 70)     # standing box, width x height
 @export var crouch_height := 45.0
+@export var max_health := 100

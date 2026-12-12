@@ -5,7 +5,7 @@
 # What you actually need:
 #
 # Engine
-#   Godot 4.7.2, standard build (NOT the .NET/C# build)
+#   Godot 4.8 (stable, Dec 10 2026), standard build (NOT the .NET/C# build)
 #   https://godotengine.org/download
 #
 # Running the tests (same as CI)
