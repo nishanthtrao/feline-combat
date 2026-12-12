@@ -1,13 +1,13 @@
 # Feline Combat (working title)
 
 An original 2D fighting game for phones, where customisable cats fight with cat moves:
-swipes, pounces, tail whips and hisses. Built with **Godot 4.7** and **GDScript**.
+swipes, pounces, tail whips and hisses. Built with **Godot 4.8** and **GDScript**.
 
 ## Run it
 
 See `requirements.txt` for the full tool list (there are no Python packages).
 
-1. Install [Godot 4.7](https://godotengine.org/download) (standard build, not .NET).
+1. Install [Godot 4.8](https://godotengine.org/download) (standard build, not .NET).
 2. In Godot: **Import** → pick this folder's `project.godot` → **Run** (F5).
 3. Controls:
    - **Phone:** stick on the left (up = jump, down = crouch); Swipe, Pounce, Special and Block buttons on the right.
