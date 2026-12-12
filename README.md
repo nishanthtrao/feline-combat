@@ -5,6 +5,8 @@ swipes, pounces, tail whips and hisses. Built with **Godot 4.7** and **GDScript*
 
 ## Run it
 
+See `requirements.txt` for the full tool list (there are no Python packages).
+
 1. Install [Godot 4.7](https://godotengine.org/download) (standard build, not .NET).
 2. In Godot: **Import** → pick this folder's `project.godot` → **Run** (F5).
 3. Controls:
